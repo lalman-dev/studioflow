@@ -2,258 +2,121 @@
 
 **From creative idea to published release.**
 
-STUDIOFLOW is a creative operations workspace designed to help independent music labels, film production studios, creative directors, and content teams manage releases, develop marketing ideas, and publish professional release pages from one place.
+A release workspace for music and film studios. Track a release, generate its marketing copy with AI, and publish a shareable page, without retyping the same details in three places.
 
-## Live Application
+**Live app:** https://studioflow-moon-dev.vercel.app/
 
-**Production:** https://studioflow-moon-dev.vercel.app/
+## Try the demo
 
-## Overview
+Sign in at `/login`:
 
-STUDIOFLOW brings three essential creative workflows into one integrated workspace:
+| Email            | Password   |
+| ---------------- | ---------- |
+| `test@email.com` | `test@123` |
 
-- **Release Manager** — Organize releases, manage artwork, metadata, credits, schedules, and production status.
-- **AI Idea Machine** — Generate creative campaign concepts, YouTube titles and descriptions, SEO keywords, hashtags, thumbnail concepts, and social captions using Google Gemini.
-- **Release Publisher** — Publish public-facing release pages with artwork, descriptions, media, credits, and social links.
+This is a shared account, so please don't delete the sample releases or enter private information.
 
-The goal is to simplify the journey from an initial creative idea to a professionally presented release.
+A two-minute tour: create a release, generate ideas for it in the Idea Machine, save them, then mark it **Published** and **Public** and open its page.
 
-## Demo Login Credentials
+## The problem
 
-You can use the following test account to explore the STUDIOFLOW workspace:
+A release usually lives across a spreadsheet, a chat thread, an AI chat window and a hand-built landing page. STUDIOFLOW keeps one record per release and uses it everywhere.
 
-| Field    | Credentials      |
-| -------- | ---------------- |
-| Email    | `test@email.com` |
-| Password | `test@123`       |
+## What it does
 
-**Note:** These credentials are provided for testing and demonstration purposes only. Do not use this account for sensitive information or real production data.
+**Release tracker**
 
-## Features
+- Create, edit, duplicate and delete music, music video and short film releases.
+- Track status (Planning, In Production, Ready, Published), with search, filters and sorting.
+- See upcoming releases on the dashboard.
 
-### 1. Release Manager
+**Idea Machine**
 
-- Create, edit, duplicate, and delete releases.
-- Manage music, music video, and short film projects.
-- Store artist, studio, description, release date, and artwork details.
-- Add audio and video URLs.
-- Manage credits and social links.
-- Track release status:
-  - Planning
-  - In Production
-  - Ready
-  - Published
-- Set release visibility to private or public.
-- Search, filter, and sort the release library.
+- Generates a campaign angle, YouTube titles, a description, keywords, hashtags, thumbnail concepts and social captions.
+- Steer it with an objective, tone, audience and notes.
+- Copy any item, or save the result to the release.
 
-### 2. AI Idea Machine
+**Release pages**
 
-- Generate campaign ideas using Google Gemini.
-- Create YouTube title suggestions.
-- Generate SEO-friendly descriptions.
-- Generate keywords and hashtags.
-- Develop thumbnail concepts.
-- Create social media captions.
-- Customize tone, target audience, and creative direction.
-- Copy individual generated assets.
-- Save generated marketing content to existing releases.
+- A public page at `/release/[slug]` with artwork, description, credits and links.
+- Embeds YouTube, Vimeo, Spotify and SoundCloud. Other media links open in a new tab.
+- Visible only when a release is both Published and Public.
 
-AI requests are handled server-side to keep the Gemini API key out of the browser.
+## How it works
 
-### 3. Release Publisher
+```text
+Browser
+  ├─ Next.js pages
+  ├─ Supabase Auth (sign in)
+  └─ API routes ──┬─ Supabase Postgres (releases)
+                  └─ Google Gemini (ideas)
+Public visitor ──── /release/[slug] ── Supabase (published + public only)
+```
 
-- Publish public release pages.
-- Generate shareable release URLs.
-- Preview published releases.
-- Display release artwork and metadata.
-- Present descriptions, media embeds, credits, and social links.
-- Control public visibility.
-- Restrict public access to releases marked both **Published** and **Public**.
+| Route                              | Purpose                  | Access    |
+| ---------------------------------- | ------------------------ | --------- |
+| `GET, POST /api/releases`          | List and create releases | Signed in |
+| `PATCH, DELETE /api/releases/[id]` | Update and delete        | Signed in |
+| `POST /api/ideas/generate`         | Generate campaign ideas  | Signed in |
+| `/release/[slug]`                  | Public release page      | Anyone    |
 
-## Technology Stack
+## Engineering decisions
 
-| Area           | Technology                    |
-| -------------- | ----------------------------- |
-| Framework      | Next.js 16                    |
-| Frontend       | React 19                      |
-| Language       | TypeScript                    |
-| Styling        | Tailwind CSS v4               |
-| Icons          | Lucide React                  |
-| Database       | Supabase                      |
-| Authentication | Supabase Auth                 |
-| Backend        | Next.js App Router API routes |
-| Validation     | Zod                           |
-| AI Integration | Google Gemini API             |
-| Deployment     | Vercel                        |
+- **The AI key stays on the server.** The browser sends a release ID, and the server loads the details and calls Gemini.
+- **AI output is validated.** Responses are requested as JSON and checked with Zod before they reach the interface.
+- **Temporary AI failures are retried.** Rate limits and server errors get up to three attempts with a short wait.
+- **The prompt guards against invented facts.** It tells the model not to make up dates, platforms, links, credits or achievements. Review the output before publishing.
+- **Input is validated on write.** Release data is checked with Zod in the API routes.
 
-## Getting Started
+## Design
 
-### Requirements
+The look is warm and editorial: ivory surfaces, espresso text, brass accents and serif headlines. The aim is for it to feel like a creative studio rather than a generic dashboard, and for cover art to stand out on the public page. Layouts adapt from desktop to phone.
 
-- Node.js 20 or later
-- npm
-- A Supabase project
-- A Google Gemini API key
+## Built with
 
-### Installation
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Supabase (Postgres and Auth), Google Gemini, Zod, Lucide and Vercel.
 
-Clone the repository:
+## Run it locally
+
+You need Node.js 20.9 or later, a Supabase project and a Gemini API key.
 
 ```bash
 git clone https://github.com/lalman-dev/studioflow
 cd studioflow
-```
-
-Install dependencies:
-
-```bash
 npm install
-```
-
-Create your local environment file:
-
-```bash
-cp .env.example .env.local
-```
-
-Configure the environment variables.
-
-## Environment Variables
-
-Add the following variables to `.env.local`:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-publishable-key
-GEMINI_API_KEY=your-gemini-api-key
-```
-
-### Supabase
-
-Configure your Supabase project URL and publishable key.
-
-The application uses Supabase for:
-
-- User authentication.
-- Persistent release storage.
-- Release ownership and access control.
-- Row Level Security policies.
-
-Ensure the releases table and its required columns and RLS policies are configured before running the application.
-
-Public visitors should only be able to read releases that are both published and publicly visible. Anonymous write access should remain disabled.
-
-### Google Gemini
-
-Create a Gemini API key through Google AI Studio and configure it as `GEMINI_API_KEY`.
-
-Keep this variable server-side. Never expose it through a `NEXT_PUBLIC_` environment variable or commit it to Git.
-
-## Running Locally
-
-Start the development server:
-
-```bash
+cp .env.example .env.local   # then fill in your values
 npm run dev
 ```
 
-Open:
+Open http://localhost:3000.
 
-http://localhost:3000
+| Variable                        | Description                     |
+| ------------------------------- | ------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Your Supabase project URL       |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable (anon) key |
+| `GEMINI_API_KEY`                | Server only. Never commit it    |
 
-## Available Scripts
+### Database
 
-| Command             | Description                  |
-| ------------------- | ---------------------------- |
-| `npm run dev`       | Start the development server |
-| `npm run build`     | Create a production build    |
-| `npm run start`     | Start the production server  |
-| `npm run lint`      | Run ESLint                   |
-| `npm run typecheck` | Run TypeScript checks        |
+Create a `releases` table with these columns:
 
-## Project Structure
+`id`, `owner_id`, `title`, `slug`, `artist`, `studio`, `release_type`, `status`, `visibility`, `description`, `release_date`, `artwork_url`, `video_url`, `audio_url`, `credits` (JSON), `social_links` (JSON), `marketing_content` (JSON), `created_at`, `updated_at`
 
-```text
-studioflow/
-├── public/
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── ideas/
-│   │   │   └── releases/
-│   │   ├── dashboard/
-│   │   ├── login/
-│   │   └── release/
-│   ├── components/
-│   │   ├── publishing/
-│   │   ├── releases/
-│   │   └── workspace/
-│   ├── hooks/
-│   ├── lib/
-│   └── proxy.ts
-├── .env.example
-├── package.json
-└── README.md
-```
+Enable Row Level Security so signed-in users can manage only their own rows, and visitors can read only releases that are published and public. Then add a user under Supabase Authentication.
 
-## Deployment
+### Scripts
 
-STUDIOFLOW is deployed using Vercel.
+`npm run dev`, `npm run build`, `npm run start`, `npm run lint`, `npm run typecheck`
 
-**Production URL:** https://studioflow-moon-dev.vercel.app/
+## Known limitations
 
-### Deploying Your Own Instance
+- The Idea Machine needs a saved release. It can't yet start from a typed topic.
+- There is no per-user limit on AI generation.
+- The database schema is not yet included as a migration.
 
-1. Push the project to a Git repository.
-2. Import the repository into Vercel.
-3. Configure the required environment variables in Vercel Project Settings.
-4. Deploy the application.
-5. Verify Supabase authentication, release retrieval, AI generation, and public release pages.
+## What's next
 
-Remember to configure the production environment variables separately from your local `.env.local` file.
-
-## Quality Checks
-
-Before deploying, run:
-
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-All three checks should complete successfully.
-
-## Design Direction
-
-STUDIOFLOW follows a **Modern Heritage Luxury** visual direction.
-
-The interface combines:
-
-- Warm ivory and cream surfaces.
-- Espresso and walnut tones.
-- Muted brass and khaki accents.
-- Editorial serif typography.
-- Clean sans-serif interface typography.
-- Restrained borders and spacious layouts.
-- Cinematic artwork presentation.
-
-The design aims to feel like a refined creative studio rather than a generic SaaS dashboard.
-
-## Project Status
-
-STUDIOFLOW is deployed and undergoing final production validation.
-
-Current product modules:
-
-- Release Manager
-- AI Idea Machine
-- Release Publisher
-
-## License
-
-All rights reserved unless otherwise specified.
-
----
-
-**STUDIOFLOW — From creative idea to published release.**
+- Start the Idea Machine from a typed topic.
+- A studio voice setting that follows the style of past titles.
+- A YouTube-style preview to show where titles get cut off.
+- Generation limits and a committed database migration.
