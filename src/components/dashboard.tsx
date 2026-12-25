@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Bell,
@@ -34,6 +34,10 @@ const navigation = [
   { label: "Idea Machine", icon: Lightbulb, active: false },
   { label: "Publishing", icon: Clapperboard, active: false },
 ];
+
+type StatusFilter = "all" | Release["status"];
+type TypeFilter = "all" | Release["release_type"];
+type SortOption = "newest" | "oldest" | "title" | "release_date";
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return <p className="eyebrow text-[#82786d]">{children}</p>;
@@ -106,6 +110,76 @@ export default function Dashboard() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [actionError, setActionError] = useState("");
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [sortOption, setSortOption] = useState<SortOption>("newest");
+
+  const filteredReleases = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    const result = releases.filter((release) => {
+      const matchesSearch =
+        !query ||
+        [
+          release.title,
+          release.artist,
+          release.studio ?? "",
+          release.description ?? "",
+        ].some((value) => value.toLowerCase().includes(query));
+
+      const matchesStatus =
+        statusFilter === "all" || release.status === statusFilter;
+
+      const matchesType =
+        typeFilter === "all" || release.release_type === typeFilter;
+
+      return matchesSearch && matchesStatus && matchesType;
+    });
+
+    return [...result].sort((a, b) => {
+      switch (sortOption) {
+        case "oldest":
+          return (
+            new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+          );
+
+        case "title":
+          return a.title.localeCompare(b.title);
+
+        case "release_date": {
+          const dateA = a.release_date
+            ? new Date(`${a.release_date}T00:00:00`).getTime()
+            : Number.MAX_SAFE_INTEGER;
+          const dateB = b.release_date
+            ? new Date(`${b.release_date}T00:00:00`).getTime()
+            : Number.MAX_SAFE_INTEGER;
+
+          return dateA - dateB;
+        }
+
+        case "newest":
+        default:
+          return (
+            new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+          );
+      }
+    });
+  }, [releases, searchQuery, statusFilter, typeFilter, sortOption]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== "" ||
+    statusFilter !== "all" ||
+    typeFilter !== "all" ||
+    sortOption !== "newest";
+
+  function resetFilters() {
+    setSearchQuery("");
+    setStatusFilter("all");
+    setTypeFilter("all");
+    setSortOption("newest");
+  }
 
   function handleCreated(release: Release) {
     setShowForm(false);
@@ -292,7 +366,8 @@ export default function Dashboard() {
 
           <div className="flex items-center gap-4">
             <button
-              aria-label="Search"
+              aria-label="Search releases"
+              onClick={() => document.getElementById("release-search")?.focus()}
               className="text-[#82786d] hover:text-[#211b17]"
             >
               <Search size={19} />
@@ -397,6 +472,109 @@ export default function Dashboard() {
               </button>
             </div>
 
+            {/* Search, filters and sorting */}
+            <div className="space-y-3 border-b border-[#d8cebf] py-5">
+              <div className="relative">
+                <Search
+                  size={16}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[#82786d]"
+                />
+                <input
+                  id="release-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search title, artist or studio..."
+                  className="w-full border border-[#d8cebf] bg-[#f5f1e8] py-3 pl-10 pr-10 text-sm text-[#211b17] outline-none placeholder:text-[#a69b8d] focus:border-[#8d7759]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#82786d] hover:text-[#211b17]"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <label className="block">
+                  <span className="eyebrow mb-2 block text-[#82786d]">
+                    Status
+                  </span>
+                  <select
+                    value={statusFilter}
+                    onChange={(event) =>
+                      setStatusFilter(event.target.value as StatusFilter)
+                    }
+                    className="w-full border border-[#d8cebf] bg-[#f5f1e8] px-3 py-2.5 text-xs text-[#362b24] outline-none focus:border-[#8d7759]"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="planning">Planning</option>
+                    <option value="in_production">In production</option>
+                    <option value="ready">Ready</option>
+                    <option value="published">Published</option>
+                  </select>
+                </label>
+
+                <label className="block">
+                  <span className="eyebrow mb-2 block text-[#82786d]">
+                    Release type
+                  </span>
+                  <select
+                    value={typeFilter}
+                    onChange={(event) =>
+                      setTypeFilter(event.target.value as TypeFilter)
+                    }
+                    className="w-full border border-[#d8cebf] bg-[#f5f1e8] px-3 py-2.5 text-xs text-[#362b24] outline-none focus:border-[#8d7759]"
+                  >
+                    <option value="all">All types</option>
+                    <option value="music">Music</option>
+                    <option value="music_video">Music video</option>
+                    <option value="short_film">Short film</option>
+                  </select>
+                </label>
+
+                <label className="block">
+                  <span className="eyebrow mb-2 block text-[#82786d]">
+                    Sort by
+                  </span>
+                  <select
+                    value={sortOption}
+                    onChange={(event) =>
+                      setSortOption(event.target.value as SortOption)
+                    }
+                    className="w-full border border-[#d8cebf] bg-[#f5f1e8] px-3 py-2.5 text-xs text-[#362b24] outline-none focus:border-[#8d7759]"
+                  >
+                    <option value="newest">Recently created</option>
+                    <option value="oldest">Oldest created</option>
+                    <option value="title">Title A–Z</option>
+                    <option value="release_date">Release date</option>
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-1">
+                <p className="text-xs text-[#82786d]">
+                  {loading
+                    ? "Loading releases..."
+                    : `${filteredReleases.length} of ${releases.length} releases`}
+                </p>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="text-xs font-medium text-[#8d7759] underline underline-offset-4 hover:text-[#211b17]"
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            </div>
+
             {loading ? (
               <div className="flex items-center gap-3 py-12 text-sm text-[#82786d]">
                 <LoaderCircle size={18} className="animate-spin" />
@@ -435,9 +613,30 @@ export default function Dashboard() {
                   Create your first release
                 </button>
               </div>
+            ) : filteredReleases.length === 0 ? (
+              <div className="border-b border-[#d8cebf] py-12 text-center">
+                <Search
+                  size={25}
+                  strokeWidth={1.3}
+                  className="mx-auto text-[#a58a61]"
+                />
+                <h3 className="display-font mt-4 text-2xl text-[#211b17]">
+                  No matching releases.
+                </h3>
+                <p className="mt-2 text-sm text-[#82786d]">
+                  Try another search or adjust your filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="mt-5 text-xs font-semibold text-[#8d7759] underline underline-offset-4"
+                >
+                  Clear all filters
+                </button>
+              </div>
             ) : (
               <div className="divide-y divide-[#d8cebf]">
-                {releases.map((release) => (
+                {filteredReleases.map((release) => (
                   <article
                     key={release.id}
                     className="flex items-center gap-3 py-5 md:gap-4"
