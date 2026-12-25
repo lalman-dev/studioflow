@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Copy, Lightbulb, LoaderCircle, Save, Sparkles, WandSparkles } from "lucide-react";
 import Link from "next/link";
+import FadeIn from "@/components/fade-in";
 import { useReleases } from "@/hooks/use-releases";
 import WorkspaceNavigation from "@/components/workspace/workspace-navigation";
 
@@ -94,7 +95,7 @@ export default function IdeaMachine() {
         {saveError && <p role="alert" className="mt-4 border border-[#d8b8a9] bg-[#f7ece7] p-3 text-xs text-[#8b4437]">{saveError}</p>}
         {message?.includes("saved") && <p role="status" className="mt-4 border border-[#c7b99f] bg-[#eae2d4] p-3 text-xs text-[#53694b]">{message}</p>}
         {!result && <div className="mt-5 flex min-h-[520px] flex-col items-center justify-center border border-dashed border-[#cfc3b1] bg-[#f8f5ee] px-8 text-center"><span className="flex h-14 w-14 items-center justify-center border border-[#d8cebf] bg-[#eee8dc] text-[#a58a61]"><Lightbulb size={24} strokeWidth={1.3}/></span><h2 className="display-font mt-6 text-2xl text-[#211b17]">A campaign begins with a spark.</h2><p className="mt-3 max-w-sm text-sm leading-6 text-[#82786d]">Type a topic or choose a release, set your creative direction and generate a considered set of marketing assets.</p></div>}
-        {result && <div className="mt-5 space-y-4">
+        {result && <FadeIn className="mt-5 space-y-4">
           <article className="border border-[#d8cebf] bg-[#eee8dc] p-5"><p className="eyebrow text-[#a58a61]">Campaign angle</p><p className="display-font mt-3 text-xl leading-8 text-[#211b17]">{result.campaignAngle}</p></article>
           <article className="border border-[#d8cebf] bg-[#f8f5ee] p-5"><div className="flex items-center justify-between gap-3"><p className="eyebrow text-[#82786d]">Title directions</p><CopyButton value={result.titles.map((v, i) => `${i + 1}. ${v}`).join("\n")}/></div><ol className="mt-4 space-y-3">{result.titles.map((title, i) => <li key={`${i}-${title}`} className="flex gap-3 text-sm text-[#362b24]"><span className="text-xs text-[#a58a61]">0{i + 1}</span>{title}</li>)}</ol></article>
           <article className="border border-[#d8cebf] bg-[#f8f5ee] p-5"><div className="flex items-center justify-between"><p className="eyebrow text-[#82786d]">YouTube description</p><CopyButton value={result.description}/></div><p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#5f564d]">{result.description}</p></article>
@@ -102,7 +103,7 @@ export default function IdeaMachine() {
           <article className="border border-[#d8cebf] bg-[#f8f5ee] p-5"><div className="flex items-center justify-between"><p className="eyebrow text-[#82786d]">Hashtags</p><CopyButton value={result.hashtags.join(" ")}/></div><div className="mt-4 flex flex-wrap gap-2">{result.hashtags.map((tag) => <span key={tag} className="text-xs text-[#8d7759]">{tag.startsWith("#") ? tag : `#${tag}`}</span>)}</div></article>
           <article className="border border-[#d8cebf] bg-[#f8f5ee] p-5"><p className="eyebrow text-[#82786d]">Thumbnail concepts</p><div className="mt-4 grid gap-3 md:grid-cols-2">{result.thumbnailConcepts.map((concept, i) => <div key={`${i}-${concept.title}`} className="border border-[#d8cebf] p-4"><p className="text-xs font-medium text-[#362b24]">{concept.title}</p><p className="mt-2 text-xs leading-5 text-[#82786d]">{concept.visualDirection}</p><p className="mt-3 border-l-2 border-[#a58a61] pl-3 text-xs italic text-[#6f5939]">“{concept.overlayText}”</p></div>)}</div></article>
           <article className="border border-[#d8cebf] bg-[#f8f5ee] p-5"><p className="eyebrow text-[#82786d]">Social captions</p><div className="mt-4 space-y-4">{result.socialCaptions.map((caption, i) => <div key={`${i}-${caption.platform}`} className="border-b border-[#e4dbce] pb-4 last:border-0 last:pb-0"><div className="flex items-center justify-between"><p className="text-xs font-medium text-[#362b24]">{caption.platform}</p><CopyButton value={caption.caption}/></div><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#6f655a]">{caption.caption}</p></div>)}</div></article>
-        </div>}
+        </FadeIn>}
       </section>
     </div>
     <footer className="mt-10 border-t border-[#d8cebf] py-5 text-[10px] tracking-wider text-[#82786d]">STUDIOFLOW © 2026 — MADE FOR THE CREATIVE PROCESS.</footer>
