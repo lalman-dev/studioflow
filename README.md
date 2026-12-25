@@ -75,7 +75,7 @@ The look is warm and editorial: ivory surfaces, espresso text, brass accents and
 
 ## Built with
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Supabase (Postgres and Auth), Google Gemini, Zod, Lucide and Vercel.
+Next.js 16 (App Router), React 19, TypeScript, Framer-motion Tailwind CSS v4, Supabase (Postgres and Auth), Google Gemini, Zod, Lucide and Vercel.
 
 ## Run it locally
 
