@@ -2,10 +2,8 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowUpRight,
   Bell,
   CalendarDays,
-  ChevronDown,
   CirclePlus,
   Clapperboard,
   Disc3,
@@ -16,24 +14,16 @@ import {
   Music2,
   RefreshCw,
   Search,
-  Settings2,
-  Sparkles,
   Pencil,
   Trash2,
   X,
 } from "lucide-react";
 
 import { useReleases } from "@/hooks/use-releases";
+import WorkspaceNavigation from "@/components/workspace/workspace-navigation";
 import type { Release } from "@/lib/releases/schema";
 import ReleaseForm from "@/components/releases/release-form";
 import ReleaseEditor from "@/components/releases/release-editor";
-
-const navigation = [
-  { label: "Overview", icon: LayoutDashboard, active: true },
-  { label: "Releases", icon: Disc3, active: false },
-  { label: "Idea Machine", icon: Lightbulb, active: false },
-  { label: "Publishing", icon: Clapperboard, active: false },
-];
 
 type StatusFilter = "all" | Release["status"];
 type TypeFilter = "all" | Release["release_type"];
@@ -286,74 +276,7 @@ export default function Dashboard() {
 
   return (
     <main className="min-h-screen bg-[#f5f1e8] md:flex">
-      <aside className="flex w-full flex-col justify-between bg-[#211b17] px-5 py-5 text-[#f5f1e8] md:sticky md:top-0 md:h-screen md:w-[250px] md:shrink-0 md:px-6 md:py-7">
-        <div>
-          <div className="mb-6 md:mb-14">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center border border-[#a58a61] text-[#c7b99f]">
-                <Music2 size={19} strokeWidth={1.5} />
-              </div>
-              <div>
-                <p className="display-font text-xl tracking-wide">studioflow</p>
-                <p className="eyebrow mt-1 text-[#a58a61]">
-                  Creative operations
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="hidden md:block">
-            <SectionLabel>Workspace</SectionLabel>
-          </div>
-
-          <nav className="mt-3 flex gap-1 overflow-x-auto pb-1 md:mt-4 md:block md:space-y-1 md:overflow-visible md:pb-0">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <a
-                  key={item.label}
-                  href="#"
-                  className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-xs transition md:gap-3 md:py-3 md:text-sm ${
-                    item.active
-                      ? "bg-[#362b24] text-[#f5f1e8]"
-                      : "text-[#a69b8d] hover:bg-[#302720] hover:text-white"
-                  }`}
-                >
-                  <Icon size={17} strokeWidth={1.6} />
-                  {item.label}
-                  {item.label === "Idea Machine" && (
-                    <Sparkles
-                      className="ml-0.5 text-[#a58a61] md:ml-auto"
-                      size={14}
-                    />
-                  )}
-                </a>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="hidden border-t border-[#514237] pt-5 md:block">
-          <a
-            href="#"
-            className="flex items-center gap-3 px-2 py-2 text-sm text-[#a69b8d] hover:text-white"
-          >
-            <Settings2 size={17} />
-            Settings
-          </a>
-          <div className="mt-5 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#c7b99f] text-sm font-semibold text-[#211b17]">
-              S
-            </div>
-            <div>
-              <p className="text-sm text-[#f5f1e8]">Studio account</p>
-              <p className="text-xs text-[#a69b8d]">Private workspace</p>
-            </div>
-            <ChevronDown className="ml-auto text-[#a69b8d]" size={16} />
-          </div>
-        </div>
-      </aside>
+      <WorkspaceNavigation />
 
       <section className="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-9 lg:px-14">
         <header className="flex items-center justify-between border-b border-[#d8cebf] pb-5 md:pb-6">
@@ -748,12 +671,12 @@ export default function Dashboard() {
                 Develop YouTube titles, descriptions, hashtags and creative
                 directions for your next release.
               </p>
-              <button className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#362b24]">
-                Open Idea Machine <ArrowUpRight size={14} />
-              </button>
+              <a href="/dashboard/ideas" className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#362b24] hover:text-[#8d7759]">
+                Open Idea Machine <span aria-hidden="true">↗</span>
+              </a>
             </div>
 
-            <div className="mt-4 border border-[#d8cebf] p-5">
+            <a href="/dashboard/publishing" className="mt-4 block border border-[#d8cebf] p-5 transition hover:border-[#a58a61]">
               <div className="flex items-center justify-between">
                 <Clapperboard size={19} className="text-[#8d7759]" />
                 <span className="eyebrow text-[#82786d]">Publishing</span>
@@ -764,7 +687,8 @@ export default function Dashboard() {
               <p className="mt-2 text-xs leading-5 text-[#82786d]">
                 Create a beautiful public page for your work.
               </p>
-            </div>
+              <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#362b24]">Open Publishing ↗</span>
+            </a>
           </aside>
         </div>
 
