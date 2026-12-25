@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import Dashboard from "@/components/dashboard";
+import DashboardOverview from "@/components/workspace/dashboard-overview";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const instant = false;
@@ -15,5 +15,5 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  return <Dashboard />;
+  return <DashboardOverview />;
 }
