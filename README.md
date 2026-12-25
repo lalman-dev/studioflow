@@ -2,88 +2,208 @@
 
 **From creative idea to published release.**
 
-STUDIOFLOW is a creative operations workspace for independent music labels, production studios, creative directors, and content teams. It brings release planning, AI-assisted campaign development, and public release pages into one editorial workspace.
+STUDIOFLOW is a creative operations workspace designed to help independent music labels, film production studios, creative directors, and content teams manage releases, develop marketing ideas, and publish professional release pages from one place.
 
-## Product areas
+## Live Application
 
-- **Overview** — a data-driven snapshot of release activity, production status, upcoming dates, and recently updated projects.
-- **Release Manager** — create and maintain releases, organize artwork and media links, track production status, and manage release details.
-- **Idea Machine** — generate release campaign concepts and marketing assets with Gemini. Generated content can be saved to a release.
-- **Release Publisher** — prepare public release pages and share a direct URL. Public pages are intended for releases marked both `published` and `public`.
+**Production:** https://studioflow-moon-dev.vercel.app/
 
-The public site is available at `/`. The authenticated workspace lives under `/dashboard`, with module routes for `/dashboard/releases`, `/dashboard/ideas`, and `/dashboard/publishing`. Public release pages use `/release/[slug]`.
+## Overview
 
-## Technology
+STUDIOFLOW brings three essential creative workflows into one integrated workspace:
 
-- Next.js 16 App Router and React 19
-- TypeScript
-- Tailwind CSS 4
-- Supabase Auth, Postgres, and Row Level Security
-- Gemini API for server-side AI generation
-- Zod for request and release-data validation
-- Lucide React icons
+- **Release Manager** — Organize releases, manage artwork, metadata, credits, schedules, and production status.
+- **AI Idea Machine** — Generate creative campaign concepts, YouTube titles and descriptions, SEO keywords, hashtags, thumbnail concepts, and social captions using Google Gemini.
+- **Release Publisher** — Publish public-facing release pages with artwork, descriptions, media, credits, and social links.
 
-## Requirements
+The goal is to simplify the journey from an initial creative idea to a professionally presented release.
 
-- Node.js 20 or newer
+## Features
+
+### 1. Release Manager
+
+- Create, edit, duplicate, and delete releases.
+- Manage music, music video, and short film projects.
+- Store artist, studio, description, release date, and artwork details.
+- Add audio and video URLs.
+- Manage credits and social links.
+- Track release status:
+  - Planning
+  - In Production
+  - Ready
+  - Published
+- Set release visibility to private or public.
+- Search, filter, and sort the release library.
+
+### 2. AI Idea Machine
+
+- Generate campaign ideas using Google Gemini.
+- Create YouTube title suggestions.
+- Generate SEO-friendly descriptions.
+- Generate keywords and hashtags.
+- Develop thumbnail concepts.
+- Create social media captions.
+- Customize tone, target audience, and creative direction.
+- Copy individual generated assets.
+- Save generated marketing content to existing releases.
+
+AI requests are handled server-side to keep the Gemini API key out of the browser.
+
+### 3. Release Publisher
+
+- Publish public release pages.
+- Generate shareable release URLs.
+- Preview published releases.
+- Display release artwork and metadata.
+- Present descriptions, media embeds, credits, and social links.
+- Control public visibility.
+- Restrict public access to releases marked both **Published** and **Public**.
+
+## Technology Stack
+
+| Area           | Technology                    |
+| -------------- | ----------------------------- |
+| Framework      | Next.js 16                    |
+| Frontend       | React 19                      |
+| Language       | TypeScript                    |
+| Styling        | Tailwind CSS v4               |
+| Icons          | Lucide React                  |
+| Database       | Supabase                      |
+| Authentication | Supabase Auth                 |
+| Backend        | Next.js App Router API routes |
+| Validation     | Zod                           |
+| AI Integration | Google Gemini API             |
+| Deployment     | Vercel                        |
+
+## Getting Started
+
+### Requirements
+
+- Node.js 20 or later
 - npm
 - A Supabase project
-- A Gemini API key for Idea Machine generation
+- A Google Gemini API key
 
-## Local setup
+### Installation
 
-1. Clone the repository and enter the project directory.
+Clone the repository:
 
-   ```bash
-   git clone <your-repository-url>
-   cd studioflow
-   ```
+```bash
+git clone https://github.com/lalman-dev/studioflow
+cd studioflow
+```
 
-2. Install dependencies.
+Install dependencies:
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-3. Create your local environment file.
+Create your local environment file:
 
-   ```bash
-   cp .env.example .env.local
-   ```
+```bash
+cp .env.example .env.local
+```
 
-4. Set the environment variables in `.env.local`:
+Configure the environment variables.
 
-   | Variable | Description |
-   | --- | --- |
-   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL. |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase publishable/anonymous client key. |
-   | `GEMINI_API_KEY` | Gemini API key used only by the server-side generation endpoint. |
+## Environment Variables
 
-   Do not commit `.env.local` or expose `GEMINI_API_KEY` in client-side code. The `NEXT_PUBLIC_` prefix is only for the Supabase values intended to be available to the browser.
+Add the following variables to `.env.local`:
 
-5. Configure Supabase before signing in. The application expects a `public.releases` table with the release fields used by the app: `id`, `owner_id`, `title`, `slug`, `artist`, `studio`, `release_type`, `status`, `visibility`, `description`, `release_date`, `artwork_url`, `video_url`, `audio_url`, `credits`, `social_links`, `marketing_content`, `created_at`, and `updated_at`. Configure Supabase Auth for the workspace owner and enable Row Level Security. Authenticated owners should be able to manage only their own release rows. Anonymous visitors should only be able to read rows whose status is `published` and visibility is `public`; anonymous write access should not be granted.
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-publishable-key
+GEMINI_API_KEY=your-gemini-api-key
+```
 
-   The application does not provide an open self-sign-up workflow. Create/authorize the workspace owner through your Supabase project.
+### Supabase
 
-6. Start the development server.
+Configure your Supabase project URL and publishable key.
 
-   ```bash
-   npm run dev
-   ```
+The application uses Supabase for:
 
-7. Open [http://localhost:3000](http://localhost:3000).
+- User authentication.
+- Persistent release storage.
+- Release ownership and access control.
+- Row Level Security policies.
 
-## Available scripts
+Ensure the releases table and its required columns and RLS policies are configured before running the application.
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the local Next.js development server. |
-| `npm run lint` | Run ESLint. |
-| `npm run typecheck` | Run TypeScript without emitting files. |
-| `npm run build` | Create the production build. |
-| `npm run start` | Serve the production build locally. |
+Public visitors should only be able to read releases that are both published and publicly visible. Anonymous write access should remain disabled.
 
-Before deploying, run all three checks:
+### Google Gemini
+
+Create a Gemini API key through Google AI Studio and configure it as `GEMINI_API_KEY`.
+
+Keep this variable server-side. Never expose it through a `NEXT_PUBLIC_` environment variable or commit it to Git.
+
+## Running Locally
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Open:
+
+http://localhost:3000
+
+## Available Scripts
+
+| Command             | Description                  |
+| ------------------- | ---------------------------- |
+| `npm run dev`       | Start the development server |
+| `npm run build`     | Create a production build    |
+| `npm run start`     | Start the production server  |
+| `npm run lint`      | Run ESLint                   |
+| `npm run typecheck` | Run TypeScript checks        |
+
+## Project Structure
+
+```text
+studioflow/
+├── public/
+├── src/
+│   ├── app/
+│   │   ├── api/
+│   │   │   ├── ideas/
+│   │   │   └── releases/
+│   │   ├── dashboard/
+│   │   ├── login/
+│   │   └── release/
+│   ├── components/
+│   │   ├── publishing/
+│   │   ├── releases/
+│   │   └── workspace/
+│   ├── hooks/
+│   ├── lib/
+│   └── proxy.ts
+├── .env.example
+├── package.json
+└── README.md
+```
+
+## Deployment
+
+STUDIOFLOW is deployed using Vercel.
+
+**Production URL:** https://studioflow-moon-dev.vercel.app/
+
+### Deploying Your Own Instance
+
+1. Push the project to a Git repository.
+2. Import the repository into Vercel.
+3. Configure the required environment variables in Vercel Project Settings.
+4. Deploy the application.
+5. Verify Supabase authentication, release retrieval, AI generation, and public release pages.
+
+Remember to configure the production environment variables separately from your local `.env.local` file.
+
+## Quality Checks
+
+Before deploying, run:
 
 ```bash
 npm run lint
@@ -91,65 +211,38 @@ npm run typecheck
 npm run build
 ```
 
-## Supabase and access control
+All three checks should complete successfully.
 
-Supabase is the persistent source of truth for release data. The application uses server-side Supabase clients for protected operations and Supabase Auth to identify the workspace owner.
+## Design Direction
 
-Review the following before production:
+STUDIOFLOW follows a **Modern Heritage Luxury** visual direction.
 
-- Row Level Security is enabled on `public.releases`.
-- Owner policies scope authenticated reads and writes to `owner_id = auth.uid()`.
-- Anonymous access is read-only and limited to published, public releases.
-- The `owner_id` column is populated from the authenticated user (for example, with an `auth.uid()` default where appropriate).
-- No service-role key is exposed to the browser.
+The interface combines:
 
-The public release route should not disclose private or unpublished projects. Test it in a signed-out/private browser session as well as testing an unpublished/private slug.
+- Warm ivory and cream surfaces.
+- Espresso and walnut tones.
+- Muted brass and khaki accents.
+- Editorial serif typography.
+- Clean sans-serif interface typography.
+- Restrained borders and spacious layouts.
+- Cinematic artwork presentation.
 
-## AI generation
+The design aims to feel like a refined creative studio rather than a generic SaaS dashboard.
 
-Idea Machine requests are handled by the server-side API route at `/api/ideas/generate`. Configure `GEMINI_API_KEY` in local development and in the deployment environment. Keep the key server-side; never rename it to a `NEXT_PUBLIC_` variable.
+## Project Status
 
-If generation fails, check the server logs and confirm that the key is configured in the environment where the Next.js server is running. Restart the development server after changing `.env.local`.
+STUDIOFLOW is deployed and undergoing final production validation.
 
-## Deployment on Vercel
+Current product modules:
 
-1. Push the project to the Git provider connected to your Vercel account.
-2. Import the repository into Vercel and use the standard Next.js framework settings.
-3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `GEMINI_API_KEY` to the Vercel project's Environment Variables for the environments you intend to deploy.
-4. Deploy and verify the build completes.
-5. In Supabase Auth, configure the production site URL and allowed redirect URLs to match the deployed domain and login flow.
-6. Test login, release creation/editing, AI generation, publishing, and public release access on the deployed site.
-7. Confirm that private and unpublished release URLs are inaccessible while published/public release pages load without signing in.
-
-Do not add secrets to source control. Environment variables must be configured separately for Preview and Production if both environments are used.
-
-## Project structure
-
-```text
-src/
-  app/
-    api/                 API routes for releases, AI generation, and health checks
-    dashboard/            Authenticated workspace routes
-    login/                Sign-in page
-    release/[slug]/       Public release page
-  components/
-    publishing/           Publishing workspace UI
-    releases/             Release creation, editing, and library UI
-    workspace/            Shared workspace navigation and overview UI
-  hooks/                  Client-side data hooks
-  lib/
-    releases/             Release schemas and data services
-    supabase/             Supabase browser/server clients
-  proxy.ts                Session-aware request proxy
-```
-
-## Operational notes
-
-- Release records are stored in Supabase; browser storage is not the release database.
-- Public release visibility depends on both publication status and visibility settings.
-- Artwork and media fields are URLs. Use stable, publicly reachable asset URLs for content intended to appear on public release pages.
-- Keep dependencies and the lockfile in sync when changing packages.
+- Release Manager
+- AI Idea Machine
+- Release Publisher
 
 ## License
 
-No license is specified in this repository. Add a `LICENSE` file before distributing the project under an open-source license.
+All rights reserved unless otherwise specified.
+
+---
+
+**STUDIOFLOW — From creative idea to published release.**
