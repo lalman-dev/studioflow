@@ -31,6 +31,7 @@ A release usually lives across a spreadsheet, a chat thread, an AI chat window a
 - See upcoming releases on the dashboard.
 
 **Idea Machine**
+- Start from a saved release, or just type a song or film topic.
 
 - Generates a campaign angle, YouTube titles, a description, keywords, hashtags, thumbnail concepts and social captions.
 - Steer it with an objective, tone, audience and notes.
@@ -62,7 +63,7 @@ Public visitor ──── /release/[slug] ── Supabase (published + public 
 
 ## Engineering decisions
 
-- **The AI key stays on the server.** The browser sends a release ID, and the server loads the details and calls Gemini.
+- **The AI key stays on the server.** The browser sends a release ID or a topic, and the server calls Gemini.
 - **AI output is validated.** Responses are requested as JSON and checked with Zod before they reach the interface.
 - **Temporary AI failures are retried.** Rate limits and server errors get up to three attempts with a short wait.
 - **The prompt guards against invented facts.** It tells the model not to make up dates, platforms, links, credits or achievements. Review the output before publishing.

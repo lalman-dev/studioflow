@@ -3,7 +3,8 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const requestSchema = z.object({
-  releaseId: z.string().uuid(),
+  releaseId: z.string().uuid().optional(),
+  topic: z.string().trim().max(300).optional(),
   objective: z
     .enum(["full_campaign", "youtube", "social", "thumbnail"])
     .default("full_campaign"),
@@ -15,6 +16,8 @@ const requestSchema = z.object({
     .default("cinematic, distinctive and authentic"),
   audience: z.string().trim().max(240).optional().default(""),
   notes: z.string().trim().max(1200).optional().default(""),
+}).refine((input) => input.releaseId || input.topic, {
+  message: "Choose a release or type a topic.",
 });
 
 const outputSchema = z.object({
@@ -58,17 +61,21 @@ export async function POST(request: Request) {
         { status: 400 },
       );
 
-    const { data: release, error: releaseError } = await supabase
-      .from("releases")
-      .select("id,title,artist,studio,release_type,description,release_date")
-      .eq("id", parsed.data.releaseId)
-      .maybeSingle();
-    if (releaseError) throw releaseError;
-    if (!release)
-      return NextResponse.json(
-        { success: false, message: "Release not found." },
-        { status: 404 },
-      );
+    let context = `Topic: ${parsed.data.topic}. Only this topic is known. Do not invent a title credit, artist, studio or release date.`;
+    if (parsed.data.releaseId) {
+      const { data: release, error: releaseError } = await supabase
+        .from("releases")
+        .select("id,title,artist,studio,release_type,description,release_date")
+        .eq("id", parsed.data.releaseId)
+        .maybeSingle();
+      if (releaseError) throw releaseError;
+      if (!release)
+        return NextResponse.json(
+          { success: false, message: "Release not found." },
+          { status: 404 },
+        );
+      context = `Title: ${release.title}; Artist: ${release.artist}; Studio: ${release.studio ?? "Not specified"}; Type: ${release.release_type}; Description: ${release.description ?? "Not provided"}; Release date: ${release.release_date ?? "Not scheduled"}.`;
+    }
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey)
@@ -86,7 +93,7 @@ export async function POST(request: Request) {
 
 FACTUAL ACCURACY RULES (critical): Use only facts explicitly present in the release context or additional direction. Never claim the release is out, available now, streaming, distributed, premiered, sold, or published unless that exact fact is explicitly provided. Never invent streaming platforms, URLs, handles, dates, production details, credits, collaborators, awards, audience response, achievements, or company relationships. Do not say STUDIOFLOW produced, streamed, mixed, mastered, distributed, or released the work; STUDIOFLOW is the workspace, not necessarily the creator or distributor. If a link or handle is missing, omit the call-to-action or use a clearly labelled placeholder such as [Add streaming link] or [Add social handle]. Treat a missing release date as unscheduled, not as evidence that the release is available now. Do not turn suggestions or creative concepts into factual claims.
 
-Release context: Title: ${release.title}; Artist: ${release.artist}; Studio: ${release.studio ?? "Not specified"}; Type: ${release.release_type}; Description: ${release.description ?? "Not provided"}; Release date: ${release.release_date ?? "Not scheduled"}.
+Release context: ${context}
 Objective: ${parsed.data.objective}. Tone: ${parsed.data.tone}. Target audience: ${parsed.data.audience || "Infer cautiously from provided context"}. Additional direction: ${parsed.data.notes || "None"}.
 Provide 5 distinct titles, a polished YouTube-ready description, 12-18 relevant keywords, 8-12 hashtags, 3 thumbnail concepts and 3 platform-specific social captions. Keep copy specific to the supplied context; avoid generic hype, unsupported claims and repetitive wording.`;
 
