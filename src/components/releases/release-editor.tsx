@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   ImagePlus,
@@ -376,9 +377,12 @@ export default function ReleaseEditor({
                 <div className="mb-5 grid gap-5 sm:grid-cols-[140px_1fr]">
                   <div className="flex aspect-square items-center justify-center overflow-hidden border border-[#d8cebf] bg-[#eae2d4]">
                     {form.artwork_url ? (
-                      <img
+                      <Image
                         src={form.artwork_url}
                         alt="Release artwork preview"
+                        width={140}
+                        height={140}
+                        unoptimized
                         className="h-full w-full object-cover"
                       />
                     ) : (

@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import {
   Bell,
   CalendarDays,
   CirclePlus,
   Clapperboard,
   Disc3,
-  LayoutDashboard,
   Lightbulb,
   LoaderCircle,
   MoreHorizontal,
@@ -79,9 +79,12 @@ function ReleaseArtwork({ release }: { release: Release }) {
   return (
     <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden bg-[#eae2d4] md:h-[76px] md:w-[76px]">
       {release.artwork_url ? (
-        <img
+        <Image
           src={release.artwork_url}
           alt={`${release.title} artwork`}
+          width={76}
+          height={76}
+          unoptimized
           className="h-full w-full object-cover"
         />
       ) : (
@@ -671,12 +674,18 @@ export default function Dashboard() {
                 Develop YouTube titles, descriptions, hashtags and creative
                 directions for your next release.
               </p>
-              <a href="/dashboard/ideas" className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#362b24] hover:text-[#8d7759]">
+              <a
+                href="/dashboard/ideas"
+                className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#362b24] hover:text-[#8d7759]"
+              >
                 Open Idea Machine <span aria-hidden="true">↗</span>
               </a>
             </div>
 
-            <a href="/dashboard/publishing" className="mt-4 block border border-[#d8cebf] p-5 transition hover:border-[#a58a61]">
+            <a
+              href="/dashboard/publishing"
+              className="mt-4 block border border-[#d8cebf] p-5 transition hover:border-[#a58a61]"
+            >
               <div className="flex items-center justify-between">
                 <Clapperboard size={19} className="text-[#8d7759]" />
                 <span className="eyebrow text-[#82786d]">Publishing</span>
@@ -687,7 +696,9 @@ export default function Dashboard() {
               <p className="mt-2 text-xs leading-5 text-[#82786d]">
                 Create a beautiful public page for your work.
               </p>
-              <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#362b24]">Open Publishing ↗</span>
+              <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-[#362b24]">
+                Open Publishing ↗
+              </span>
             </a>
           </aside>
         </div>

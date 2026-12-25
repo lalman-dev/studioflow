@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, ChevronDown, Copy, Lightbulb, LoaderCircle, Save, Sparkles, WandSparkles } from "lucide-react";
+import { Copy, Lightbulb, LoaderCircle, Save, Sparkles, WandSparkles } from "lucide-react";
 import Link from "next/link";
 import { useReleases } from "@/hooks/use-releases";
 import WorkspaceNavigation from "@/components/workspace/workspace-navigation";

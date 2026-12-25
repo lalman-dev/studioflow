@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   Clock3,
   Disc3,
-  Layers3,
   LoaderCircle,
   Music2,
   Plus,
