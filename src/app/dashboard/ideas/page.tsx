@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import WorkspacePlaceholder from "@/components/workspace/workspace-placeholder";
+import IdeaMachine from "@/components/workspace/idea-machine";
 
 export const instant = false;
 
@@ -10,5 +10,5 @@ export default async function Page() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getClaims();
   if (error || !data?.claims) redirect("/login");
-  return <WorkspacePlaceholder module="ideas" />;
+  return <IdeaMachine />;
 }
