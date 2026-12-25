@@ -18,11 +18,15 @@ import {
   Search,
   Settings2,
   Sparkles,
+  Pencil,
+  Trash2,
+  X,
 } from "lucide-react";
 
 import { useReleases } from "@/hooks/use-releases";
 import type { Release } from "@/lib/releases/schema";
 import ReleaseForm from "@/components/releases/release-form";
+import ReleaseEditor from "@/components/releases/release-editor";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard, active: true },
@@ -95,8 +99,13 @@ function ReleaseArtwork({ release }: { release: Release }) {
 
 export default function Dashboard() {
   const { releases, loading, error, refresh } = useReleases();
+
   const [showForm, setShowForm] = useState(false);
+  const [selectedRelease, setSelectedRelease] = useState<Release | null>(null);
+  const [menuReleaseId, setMenuReleaseId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
+  const [actionError, setActionError] = useState("");
 
   function handleCreated(release: Release) {
     setShowForm(false);
@@ -104,11 +113,76 @@ export default function Dashboard() {
     void refresh();
   }
 
+  function handleUpdated(release: Release) {
+    setSelectedRelease(null);
+    setSuccessMessage(`"${release.title}" has been updated successfully.`);
+    void refresh();
+  }
+
+  function handleDeleted(id: string) {
+    const deletedRelease = releases.find((release) => release.id === id);
+
+    setSelectedRelease(null);
+    setDeletingId(null);
+    setMenuReleaseId(null);
+    setSuccessMessage(
+      `"${deletedRelease?.title ?? "Release"}" has been deleted.`,
+    );
+    void refresh();
+  }
+
+  async function deleteFromMenu(release: Release) {
+    const confirmed = window.confirm(
+      `Permanently delete "${release.title}"? This cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    setDeletingId(release.id);
+    setActionError("");
+    setMenuReleaseId(null);
+
+    try {
+      const response = await fetch(`/api/releases/${release.id}`, {
+        method: "DELETE",
+      });
+
+      const result: {
+        success: boolean;
+        message?: string;
+      } = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Unable to delete release.");
+      }
+
+      handleDeleted(release.id);
+    } catch (err) {
+      setActionError(
+        err instanceof Error ? err.message : "Unable to delete release.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   if (showForm) {
     return (
       <ReleaseForm
         onCancel={() => setShowForm(false)}
         onCreated={handleCreated}
+      />
+    );
+  }
+
+  if (selectedRelease) {
+    return (
+      <ReleaseEditor
+        key={selectedRelease.id}
+        release={selectedRelease}
+        onCancel={() => setSelectedRelease(null)}
+        onUpdated={handleUpdated}
+        onDeleted={handleDeleted}
       />
     );
   }
@@ -254,6 +328,7 @@ export default function Dashboard() {
           <button
             onClick={() => {
               setSuccessMessage("");
+              setActionError("");
               setShowForm(true);
             }}
             className="flex w-fit items-center gap-2 bg-[#211b17] px-5 py-3 text-sm text-[#f5f1e8] transition hover:bg-[#49382c]"
@@ -266,9 +341,25 @@ export default function Dashboard() {
         {successMessage && (
           <div
             role="status"
-            className="mb-6 border border-[#c7b99f] bg-[#eae2d4] px-4 py-3 text-sm text-[#53694b]"
+            className="mb-6 flex items-start justify-between gap-3 border border-[#c7b99f] bg-[#eae2d4] px-4 py-3 text-sm text-[#53694b]"
           >
-            {successMessage}
+            <span>{successMessage}</span>
+            <button
+              aria-label="Dismiss message"
+              onClick={() => setSuccessMessage("")}
+              className="shrink-0 text-[#82786d] hover:text-[#211b17]"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
+
+        {actionError && (
+          <div
+            role="alert"
+            className="mb-6 border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800"
+          >
+            {actionError}
           </div>
         )}
 
@@ -351,9 +442,27 @@ export default function Dashboard() {
                     key={release.id}
                     className="flex items-center gap-3 py-5 md:gap-4"
                   >
-                    <ReleaseArtwork release={release} />
-                    <div className="min-w-0 flex-1">
-                      <p className="display-font truncate text-base text-[#211b17] md:text-lg">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionError("");
+                        setSelectedRelease(release);
+                      }}
+                      aria-label={`Edit ${release.title}`}
+                      className="shrink-0 text-left"
+                    >
+                      <ReleaseArtwork release={release} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActionError("");
+                        setSelectedRelease(release);
+                      }}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <p className="display-font truncate text-base text-[#211b17] transition hover:text-[#8d7759] md:text-lg">
                         {release.title}
                       </p>
                       <p className="mt-1 truncate text-xs text-[#82786d]">
@@ -366,13 +475,56 @@ export default function Dashboard() {
                         <span className="text-[#c7b99f]">/</span>
                         <StatusLabel status={release.status} />
                       </div>
-                    </div>
-                    <button
-                      aria-label={`More options for ${release.title}`}
-                      className="shrink-0 text-[#82786d] hover:text-[#211b17]"
-                    >
-                      <MoreHorizontal size={19} />
                     </button>
+
+                    <div className="relative shrink-0">
+                      <button
+                        type="button"
+                        aria-label={`More options for ${release.title}`}
+                        aria-expanded={menuReleaseId === release.id}
+                        onClick={() =>
+                          setMenuReleaseId((current) =>
+                            current === release.id ? null : release.id,
+                          )
+                        }
+                        className="p-2 text-[#82786d] hover:text-[#211b17]"
+                      >
+                        <MoreHorizontal size={19} />
+                      </button>
+
+                      {menuReleaseId === release.id && (
+                        <div className="absolute right-0 top-full z-20 mt-1 w-44 border border-[#d8cebf] bg-[#f5f1e8] py-1 shadow-lg">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuReleaseId(null);
+                              setActionError("");
+                              setSelectedRelease(release);
+                            }}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs text-[#362b24] hover:bg-[#eae2d4]"
+                          >
+                            <Pencil size={14} />
+                            Edit release
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === release.id}
+                            onClick={() => void deleteFromMenu(release)}
+                            className="flex w-full items-center gap-3 px-4 py-3 text-left text-xs text-red-700 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            {deletingId === release.id ? (
+                              <LoaderCircle
+                                size={14}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
+                            Delete release
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>
