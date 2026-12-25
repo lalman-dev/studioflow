@@ -1,0 +1,426 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  Bell,
+  CalendarDays,
+  ChevronDown,
+  CirclePlus,
+  Clapperboard,
+  Disc3,
+  LayoutDashboard,
+  Lightbulb,
+  LoaderCircle,
+  MoreHorizontal,
+  Music2,
+  RefreshCw,
+  Search,
+  Settings2,
+  Sparkles,
+} from "lucide-react";
+
+import { useReleases } from "@/hooks/use-releases";
+import type { Release } from "@/lib/releases/schema";
+import ReleaseForm from "@/components/releases/release-form";
+
+const navigation = [
+  { label: "Overview", icon: LayoutDashboard, active: true },
+  { label: "Releases", icon: Disc3, active: false },
+  { label: "Idea Machine", icon: Lightbulb, active: false },
+  { label: "Publishing", icon: Clapperboard, active: false },
+];
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return <p className="eyebrow text-[#82786d]">{children}</p>;
+}
+
+function formatDate(date: string | null | undefined) {
+  if (!date) return "Date not set";
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function formatReleaseType(type: Release["release_type"]) {
+  const labels = {
+    music: "Music",
+    music_video: "Music video",
+    short_film: "Short film",
+  };
+
+  return labels[type];
+}
+
+function StatusLabel({ status }: { status: Release["status"] }) {
+  const styles = {
+    planning: "bg-[#eae2d4] text-[#82786d]",
+    in_production: "bg-[#eee5d2] text-[#8d7759]",
+    ready: "bg-[#e2e8dc] text-[#53694b]",
+    published: "bg-[#dfe7e7] text-[#496465]",
+  };
+
+  const labels = {
+    planning: "Planning",
+    in_production: "In production",
+    ready: "Ready",
+    published: "Published",
+  };
+
+  return (
+    <span className={`inline-flex px-2 py-1 text-[10px] ${styles[status]}`}>
+      {labels[status]}
+    </span>
+  );
+}
+
+function ReleaseArtwork({ release }: { release: Release }) {
+  return (
+    <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden bg-[#eae2d4] md:h-[76px] md:w-[76px]">
+      {release.artwork_url ? (
+        <img
+          src={release.artwork_url}
+          alt={`${release.title} artwork`}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <Music2 size={24} strokeWidth={1} className="text-[#a58a61]" />
+      )}
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const { releases, loading, error, refresh } = useReleases();
+  const [showForm, setShowForm] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+
+  function handleCreated(release: Release) {
+    setShowForm(false);
+    setSuccessMessage(`"${release.title}" has been created successfully.`);
+    void refresh();
+  }
+
+  if (showForm) {
+    return (
+      <ReleaseForm
+        onCancel={() => setShowForm(false)}
+        onCreated={handleCreated}
+      />
+    );
+  }
+
+  const stats = [
+    {
+      label: "Total releases",
+      value: releases.length,
+      note: "Across all projects",
+    },
+    {
+      label: "In production",
+      value: releases.filter((r) => r.status === "in_production").length,
+      note: "Currently in progress",
+    },
+    {
+      label: "Ready to publish",
+      value: releases.filter((r) => r.status === "ready").length,
+      note: "Awaiting release",
+    },
+    {
+      label: "Published",
+      value: releases.filter((r) => r.status === "published").length,
+      note: "Live projects",
+    },
+  ];
+
+  return (
+    <main className="min-h-screen bg-[#f5f1e8] md:flex">
+      <aside className="flex w-full flex-col justify-between bg-[#211b17] px-5 py-5 text-[#f5f1e8] md:sticky md:top-0 md:h-screen md:w-[250px] md:shrink-0 md:px-6 md:py-7">
+        <div>
+          <div className="mb-6 md:mb-14">
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center border border-[#a58a61] text-[#c7b99f]">
+                <Music2 size={19} strokeWidth={1.5} />
+              </div>
+              <div>
+                <p className="display-font text-xl tracking-wide">studioflow</p>
+                <p className="eyebrow mt-1 text-[#a58a61]">
+                  Creative operations
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="hidden md:block">
+            <SectionLabel>Workspace</SectionLabel>
+          </div>
+
+          <nav className="mt-3 flex gap-1 overflow-x-auto pb-1 md:mt-4 md:block md:space-y-1 md:overflow-visible md:pb-0">
+            {navigation.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <a
+                  key={item.label}
+                  href="#"
+                  className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-2.5 text-xs transition md:gap-3 md:py-3 md:text-sm ${
+                    item.active
+                      ? "bg-[#362b24] text-[#f5f1e8]"
+                      : "text-[#a69b8d] hover:bg-[#302720] hover:text-white"
+                  }`}
+                >
+                  <Icon size={17} strokeWidth={1.6} />
+                  {item.label}
+                  {item.label === "Idea Machine" && (
+                    <Sparkles
+                      className="ml-0.5 text-[#a58a61] md:ml-auto"
+                      size={14}
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="hidden border-t border-[#514237] pt-5 md:block">
+          <a
+            href="#"
+            className="flex items-center gap-3 px-2 py-2 text-sm text-[#a69b8d] hover:text-white"
+          >
+            <Settings2 size={17} />
+            Settings
+          </a>
+          <div className="mt-5 flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#c7b99f] text-sm font-semibold text-[#211b17]">
+              S
+            </div>
+            <div>
+              <p className="text-sm text-[#f5f1e8]">Studio account</p>
+              <p className="text-xs text-[#a69b8d]">Private workspace</p>
+            </div>
+            <ChevronDown className="ml-auto text-[#a69b8d]" size={16} />
+          </div>
+        </div>
+      </aside>
+
+      <section className="min-w-0 flex-1 px-5 py-6 md:px-10 md:py-9 lg:px-14">
+        <header className="flex items-center justify-between border-b border-[#d8cebf] pb-5 md:pb-6">
+          <div>
+            <p className="eyebrow text-[#82786d]">Your workspace</p>
+            <p className="mt-1 text-sm text-[#362b24]">
+              Creative control, from idea to release.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <button
+              aria-label="Search"
+              className="text-[#82786d] hover:text-[#211b17]"
+            >
+              <Search size={19} />
+            </button>
+            <button
+              aria-label="Notifications"
+              className="text-[#82786d] hover:text-[#211b17]"
+            >
+              <Bell size={19} />
+            </button>
+            <div className="hidden h-8 w-8 items-center justify-center rounded-full bg-[#362b24] text-xs text-white sm:flex">
+              S
+            </div>
+          </div>
+        </header>
+
+        <div className="flex flex-col justify-between gap-6 py-8 sm:flex-row sm:items-end md:py-10">
+          <div>
+            <p className="eyebrow text-[#a58a61]">
+              Creative operations / Overview
+            </p>
+            <h1 className="display-font mt-3 text-4xl leading-tight tracking-tight text-[#211b17] md:text-5xl">
+              Make something
+              <br />
+              <span className="italic text-[#8d7759]">worth releasing.</span>
+            </h1>
+            <p className="mt-4 max-w-md text-sm leading-6 text-[#82786d]">
+              Your creative projects, marketing ideas and releases — all in one
+              considered workspace.
+            </p>
+          </div>
+
+          <button
+            onClick={() => {
+              setSuccessMessage("");
+              setShowForm(true);
+            }}
+            className="flex w-fit items-center gap-2 bg-[#211b17] px-5 py-3 text-sm text-[#f5f1e8] transition hover:bg-[#49382c]"
+          >
+            <CirclePlus size={17} />
+            New release
+          </button>
+        </div>
+
+        {successMessage && (
+          <div
+            role="status"
+            className="mb-6 border border-[#c7b99f] bg-[#eae2d4] px-4 py-3 text-sm text-[#53694b]"
+          >
+            {successMessage}
+          </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-px border border-[#d8cebf] bg-[#d8cebf] lg:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="bg-[#f5f1e8] p-4 md:p-6">
+              <SectionLabel>{stat.label}</SectionLabel>
+              <p className="display-font mt-3 text-3xl text-[#211b17] md:mt-4 md:text-4xl">
+                {loading ? "—" : String(stat.value).padStart(2, "0")}
+              </p>
+              <p className="mt-2 text-xs text-[#82786d]">{stat.note}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 grid gap-10 lg:mt-12 lg:grid-cols-[1fr_290px]">
+          <div>
+            <div className="flex items-end justify-between border-b border-[#d8cebf] pb-4">
+              <div>
+                <SectionLabel>Your projects</SectionLabel>
+                <h2 className="display-font mt-2 text-2xl text-[#211b17]">
+                  Upcoming releases
+                </h2>
+              </div>
+              <button
+                onClick={() => void refresh()}
+                disabled={loading}
+                className="flex items-center gap-1 text-xs text-[#82786d] hover:text-[#211b17] disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={13}
+                  className={loading ? "animate-spin" : ""}
+                />
+                Refresh
+              </button>
+            </div>
+
+            {loading ? (
+              <div className="flex items-center gap-3 py-12 text-sm text-[#82786d]">
+                <LoaderCircle size={18} className="animate-spin" />
+                Loading your releases...
+              </div>
+            ) : error ? (
+              <div className="border border-[#d8cebf] bg-[#eae2d4] p-6">
+                <p className="display-font text-xl text-[#211b17]">
+                  Couldn&apos;t load releases.
+                </p>
+                <p className="mt-2 text-sm text-[#82786d]">{error}</p>
+                <button
+                  onClick={() => void refresh()}
+                  className="mt-4 text-xs font-semibold text-[#362b24] underline underline-offset-4"
+                >
+                  Try again
+                </button>
+              </div>
+            ) : releases.length === 0 ? (
+              <div className="border-b border-[#d8cebf] py-12 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center border border-[#d8cebf] text-[#a58a61]">
+                  <Disc3 size={22} strokeWidth={1.3} />
+                </div>
+                <h3 className="display-font mt-5 text-2xl text-[#211b17]">
+                  Your next release starts here.
+                </h3>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-[#82786d]">
+                  Create your first project to bring your music, films and
+                  creative ideas into STUDIOFLOW.
+                </p>
+                <button
+                  onClick={() => setShowForm(true)}
+                  className="mt-6 inline-flex items-center gap-2 bg-[#211b17] px-5 py-3 text-sm text-[#f5f1e8] hover:bg-[#49382c]"
+                >
+                  <CirclePlus size={16} />
+                  Create your first release
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-[#d8cebf]">
+                {releases.map((release) => (
+                  <article
+                    key={release.id}
+                    className="flex items-center gap-3 py-5 md:gap-4"
+                  >
+                    <ReleaseArtwork release={release} />
+                    <div className="min-w-0 flex-1">
+                      <p className="display-font truncate text-base text-[#211b17] md:text-lg">
+                        {release.title}
+                      </p>
+                      <p className="mt-1 truncate text-xs text-[#82786d]">
+                        {release.artist} ·{" "}
+                        {formatReleaseType(release.release_type)}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[#82786d]">
+                        <CalendarDays size={13} />
+                        {formatDate(release.release_date)}
+                        <span className="text-[#c7b99f]">/</span>
+                        <StatusLabel status={release.status} />
+                      </div>
+                    </div>
+                    <button
+                      aria-label={`More options for ${release.title}`}
+                      className="shrink-0 text-[#82786d] hover:text-[#211b17]"
+                    >
+                      <MoreHorizontal size={19} />
+                    </button>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <aside>
+            <SectionLabel>Creative tools</SectionLabel>
+            <h2 className="display-font mt-2 text-2xl text-[#211b17]">
+              Make your next move.
+            </h2>
+
+            <div className="mt-5 border border-[#d8cebf] bg-[#eae2d4] p-5">
+              <div className="flex items-center justify-between">
+                <Lightbulb size={20} className="text-[#8d7759]" />
+                <span className="eyebrow text-[#8d7759]">AI studio</span>
+              </div>
+              <h3 className="display-font mt-7 text-xl text-[#211b17]">
+                Ideas into impact.
+              </h3>
+              <p className="mt-2 text-xs leading-5 text-[#82786d]">
+                Develop YouTube titles, descriptions, hashtags and creative
+                directions for your next release.
+              </p>
+              <button className="mt-6 flex items-center gap-2 text-xs font-semibold text-[#362b24]">
+                Open Idea Machine <ArrowUpRight size={14} />
+              </button>
+            </div>
+
+            <div className="mt-4 border border-[#d8cebf] p-5">
+              <div className="flex items-center justify-between">
+                <Clapperboard size={19} className="text-[#8d7759]" />
+                <span className="eyebrow text-[#82786d]">Publishing</span>
+              </div>
+              <p className="display-font mt-5 text-lg text-[#211b17]">
+                Your next release deserves a stage.
+              </p>
+              <p className="mt-2 text-xs leading-5 text-[#82786d]">
+                Create a beautiful public page for your work.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <footer className="mt-12 border-t border-[#d8cebf] py-5 text-[10px] tracking-wider text-[#82786d] md:mt-16">
+          STUDIOFLOW © 2026 — MADE FOR THE CREATIVE PROCESS.
+        </footer>
+      </section>
+    </main>
+  );
+}
