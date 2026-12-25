@@ -84,7 +84,7 @@ You need Node.js 20.9 or later, a Supabase project and a Gemini API key.
 git clone https://github.com/lalman-dev/studioflow
 cd studioflow
 npm install
-cp .env.example .env.local   # then fill in your values
+cp .env.example .env.local  
 npm run dev
 ```
 
@@ -108,15 +108,3 @@ Enable Row Level Security so signed-in users can manage only their own rows, and
 
 `npm run dev`, `npm run build`, `npm run start`, `npm run lint`, `npm run typecheck`
 
-## Known limitations
-
-- The Idea Machine needs a saved release. It can't yet start from a typed topic.
-- There is no per-user limit on AI generation.
-- The database schema is not yet included as a migration.
-
-## What's next
-
-- Start the Idea Machine from a typed topic.
-- A studio voice setting that follows the style of past titles.
-- A YouTube-style preview to show where titles get cut off.
-- Generation limits and a committed database migration.
