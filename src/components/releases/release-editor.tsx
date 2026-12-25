@@ -214,9 +214,9 @@ export default function ReleaseEditor({
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f1e8]">
-      <div className="mx-auto max-w-5xl px-5 py-8 sm:px-8 lg:px-12">
-        <header className="mb-9 flex items-center justify-between">
+    <main className="min-h-screen min-w-0 flex-1 bg-[#f5f1e8]">
+      <div className="mx-auto w-full max-w-[1440px] px-5 py-6 sm:px-8 lg:px-10">
+        <header className="mb-7 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={onCancel}
@@ -231,7 +231,7 @@ export default function ReleaseEditor({
           </span>
         </header>
 
-        <div className="mb-10 border-b border-[#d8cebf] pb-8">
+        <div className="mb-8 border-b border-[#d8cebf] pb-7">
           <p className="eyebrow mb-3 text-[#a58a61]">
             Release management / Editing
           </p>
@@ -244,7 +244,7 @@ export default function ReleaseEditor({
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="grid gap-10 lg:grid-cols-[1fr_280px]">
+          <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_280px] xl:gap-10">
             <div className="space-y-9">
               <section>
                 <h2 className="mb-5 text-sm font-semibold text-[#211b17]">

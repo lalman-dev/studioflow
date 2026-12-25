@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDownUp,
@@ -61,6 +61,12 @@ export default function ReleaseLibrary() {
   const [selected, setSelected] = useState<Release | null>(null);
   const [actionError, setActionError] = useState("");
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (showCreate || selected) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [showCreate, selected]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -138,7 +144,7 @@ export default function ReleaseLibrary() {
 
   if (showCreate) {
     return (
-      <div className="min-h-screen bg-[#f5f1e8]">
+      <div className="min-h-screen bg-[#f5f1e8] md:flex">
         <WorkspaceNavigation />
         <ReleaseForm onCancel={() => setShowCreate(false)} onCreated={handleCreated} />
       </div>
@@ -147,7 +153,7 @@ export default function ReleaseLibrary() {
 
   if (selected) {
     return (
-      <div className="min-h-screen bg-[#f5f1e8]">
+      <div className="min-h-screen bg-[#f5f1e8] md:flex">
         <WorkspaceNavigation />
         <ReleaseEditor
           key={selected.id}
