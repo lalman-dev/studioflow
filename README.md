@@ -18,6 +18,17 @@ STUDIOFLOW brings three essential creative workflows into one integrated workspa
 
 The goal is to simplify the journey from an initial creative idea to a professionally presented release.
 
+## Demo Login Credentials
+
+You can use the following test account to explore the STUDIOFLOW workspace:
+
+| Field    | Credentials      |
+| -------- | ---------------- |
+| Email    | `test@email.com` |
+| Password | `test@123`       |
+
+**Note:** These credentials are provided for testing and demonstration purposes only. Do not use this account for sensitive information or real production data.
+
 ## Features
 
 ### 1. Release Manager
